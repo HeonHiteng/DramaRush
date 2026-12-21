@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { colors, gradients, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PosterArt } from './PosterArt';
 import type { Series } from '@/types';
@@ -74,7 +74,6 @@ export function PosterCard({
           ) : (
             <PosterArt series={series} />
           )}
-          <LinearGradient colors={gradients.posterFade} style={styles.posterOverlay} />
 
           {series.isNew && (
             <View style={styles.newRibbon}>
@@ -134,9 +133,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     overflow: 'hidden',
     justifyContent: 'flex-end',
-  },
-  posterOverlay: {
-    ...StyleSheet.absoluteFill,
   },
   newRibbon: {
     position: 'absolute',

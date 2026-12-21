@@ -4,6 +4,7 @@ import {
   Image,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -20,7 +21,9 @@ import { useLibraryStore } from '@/store';
 import { getNextEpisode } from '@/utils/nextEpisode';
 import type { Episode, Series } from '@/types';
 
-const CARD_HEIGHT = 400;
+/** Height / width of the art. 2:3 keeps the title printed in the lower part of
+ * a 9:16 poster inside the crop; a shorter card cuts it off. */
+const POSTER_RATIO = 1.5;
 
 interface HeroCarouselProps {
   series: Series[];
@@ -62,54 +65,55 @@ export function HeroCarousel({ series, episodes }: HeroCarouselProps) {
         scrollEventThrottle={16}
         renderItem={({ item }: { item: Series }) => (
           <View style={[styles.card, { width: cardWidth }]}>
-            <LinearGradient
-              colors={[item.bannerColorFrom, item.bannerColorTo]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.gradient}
+            <Pressable
+              onPress={() => router.push(`/series/${item.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
             >
-              {item.posterImageUri ? (
-                <Image source={{ uri: item.posterImageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-              ) : (
-                <PosterArt series={item} size="hero" />
-              )}
-              {/* Darkens the lower half fully: real posters carry their own
-                  title there, which would otherwise show through ours. */}
-              <LinearGradient colors={gradients.scrimBottom} locations={[0.3, 0.7]} style={StyleSheet.absoluteFill} />
-              <View style={styles.badgeRow}>
-                {item.genres.slice(0, 2).map((g) => (
-                  <View key={g} style={styles.genrePill}>
-                    <Text style={styles.genreText}>{g}</Text>
-                  </View>
-                ))}
-              </View>
-              <View style={styles.textBlock}>
-                <Text style={styles.title} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <Text style={styles.synopsis} numberOfLines={2}>
-                  {item.synopsis}
-                </Text>
-                <View style={styles.ctaRow}>
-                  <AppButton
-                    label={t('common.watchNow')}
-                    onPress={() => {
-                      const nextEpisode = getNextEpisode(episodes, item.id, progress);
-                      router.push(nextEpisode ? `/player/${nextEpisode.id}` : `/series/${item.id}`);
-                    }}
-                    icon={<Ionicons name="play" size={16} color={colors.textInverse} />}
-                    style={styles.cta}
-                  />
-                  <AppButton
-                    label={t('common.moreInfo')}
-                    onPress={() => router.push(`/series/${item.id}`)}
-                    variant="secondary"
-                    icon={<Ionicons name="information-circle-outline" size={18} color={colors.textPrimary} />}
-                    style={styles.cta}
-                  />
-                </View>
-              </View>
-            </LinearGradient>
+              <LinearGradient
+                colors={[item.bannerColorFrom, item.bannerColorTo]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.art, { height: Math.round(cardWidth * POSTER_RATIO) }]}
+              >
+                {item.posterImageUri ? (
+                  // Shown clear, with nothing laid over it: real posters carry
+                  // their own title, so ours would only repeat it.
+                  <Image source={{ uri: item.posterImageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                ) : (
+                  <>
+                    <PosterArt series={item} size="hero" />
+                    <LinearGradient colors={gradients.scrimBottom} locations={[0.3, 0.7]} style={StyleSheet.absoluteFill} />
+                    <View style={styles.textBlock}>
+                      <Text style={styles.title} numberOfLines={2}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.synopsis} numberOfLines={2}>
+                        {item.synopsis}
+                      </Text>
+                    </View>
+                  </>
+                )}
+              </LinearGradient>
+            </Pressable>
+            <View style={styles.ctaRow}>
+              <AppButton
+                label={t('common.watchNow')}
+                onPress={() => {
+                  const nextEpisode = getNextEpisode(episodes, item.id, progress);
+                  router.push(nextEpisode ? `/player/${nextEpisode.id}` : `/series/${item.id}`);
+                }}
+                icon={<Ionicons name="play" size={16} color={colors.textInverse} />}
+                style={styles.cta}
+              />
+              <AppButton
+                label={t('common.moreInfo')}
+                onPress={() => router.push(`/series/${item.id}`)}
+                variant="secondary"
+                icon={<Ionicons name="information-circle-outline" size={18} color={colors.textPrimary} />}
+                style={styles.cta}
+              />
+            </View>
           </View>
         )}
       />
@@ -125,22 +129,13 @@ export function HeroCarousel({ series, episodes }: HeroCarouselProps) {
 const styles = StyleSheet.create({
   container: { marginBottom: spacing.xl },
   listContent: { paddingHorizontal: spacing.lg },
-  card: { height: CARD_HEIGHT, marginRight: spacing.md },
-  gradient: {
-    flex: 1,
+  card: { marginRight: spacing.md },
+  art: {
     borderRadius: radius.xxl,
     overflow: 'hidden',
     padding: spacing.lg,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
   },
-  badgeRow: { flexDirection: 'row', gap: spacing.xxs },
-  genrePill: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    paddingHorizontal: spacing.xs,
-    paddingVertical: 3,
-    borderRadius: radius.sm,
-  },
-  genreText: { ...typography.micro, color: colors.textPrimary },
   textBlock: { gap: spacing.xs },
   title: { ...typography.display, color: colors.textPrimary },
   synopsis: { ...typography.body, color: colors.textSecondary },
