@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, gradients, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 import { Screen } from '@/components/ui/Screen';
 import { StackHeader } from '@/components/ui/StackHeader';
 import { AppButton } from '@/components/ui/AppButton';
@@ -82,15 +82,14 @@ export default function SeriesDetailScreen() {
             style={styles.banner}
           >
             {series.posterImageUri ? (
-              <Image source={{ uri: series.posterImageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              <Image source={{ uri: series.posterImageUri }} style={styles.bannerImage} resizeMode="cover" />
             ) : (
               <PosterArt series={series} size="hero" />
             )}
-            <LinearGradient colors={gradients.posterFade} style={StyleSheet.absoluteFill} />
-            {/* Fades the art all the way into the page background so the
-                title (which overlaps the banner's bottom edge) sits on a
+            {/* The poster stays clear; only its bottom edge fades into the
+                page background, so the title (which overlaps the banner's bottom edge) sits on a
                 seamless surface instead of a visible horizontal seam. */}
-            <LinearGradient colors={['transparent', colors.bg]} locations={[0.55, 1]} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={['transparent', colors.bg]} locations={[0.75, 1]} style={StyleSheet.absoluteFill} />
           </LinearGradient>
         </View>
 
@@ -249,7 +248,10 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scrollContent: { paddingBottom: spacing.xl },
   bannerWrap: { height: 320 },
-  banner: { flex: 1 },
+  banner: { flex: 1, overflow: 'hidden' },
+  // Anchored to the top and cut off by the banner: shows the faces, and keeps
+  // the title printed low on most posters from colliding with ours.
+  bannerImage: { position: 'absolute', top: 0, left: 0, width: '100%', aspectRatio: 2 / 3 },
   headerOverlay: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
   content: { paddingHorizontal: spacing.lg, marginTop: -spacing.xl },
   title: { ...typography.h1, color: colors.textPrimary, marginBottom: spacing.xs },

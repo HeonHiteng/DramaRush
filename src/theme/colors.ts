@@ -65,7 +65,6 @@ export const colors = {
 
 export const gradients = {
   heroFade: ['transparent', 'rgba(11,9,13,0.6)', palette.charcoal950] as const,
-  posterFade: ['transparent', 'rgba(11,9,13,0.92)'] as const,
   coralGlow: [palette.coral500, palette.coral700] as const,
   goldGlow: [palette.gold400, palette.gold600] as const,
   premiumBanner: ['#2A1B2E', '#3A1F2A', '#4A2430'] as const,

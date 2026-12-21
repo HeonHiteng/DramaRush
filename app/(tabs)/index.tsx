@@ -44,7 +44,7 @@ export default function HomeScreen() {
         <View style={styles.headerRow}>
           <BrandMark />
         </View>
-        <SkeletonBlock height={340} borderRadius={radius.xxl} style={styles.heroSkeleton} />
+        <SkeletonBlock height={490} borderRadius={radius.xxl} style={styles.heroSkeleton} />
         <PosterRailSkeleton />
         <View style={{ height: spacing.lg }} />
         <PosterRailSkeleton />
